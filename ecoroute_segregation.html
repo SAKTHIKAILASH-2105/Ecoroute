@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+} catch (e) {}
+</script>
+<title>EcoRoute &mdash; Smart Waste &amp; Segregation Telemetry</title>
+<style>
+  :root {
+    color-scheme: light dark;
+
+    /* Light palette tokens (Nordic Daylight) */
+    --bg-canvas-light: #eef4f8;
+    --bg-surface-light: #ffffff;
+    --bg-surface-elevated-light: #f8fbfd;
+    --bg-inset-light: #e5edf5;
+    --border-subtle-light: rgba(15, 23, 42, 0.11);
+    --border-strong-light: rgba(15, 118, 110, 0.38);
+
+    --text-primary-light: #0f172a;
+    --text-secondary-light: #334155;
+    --text-muted-light: #475569;
+
+    --accent-primary-light: #0f766e;
+    --accent-primary-end-light: #0d9488;
+    --accent-primary-text-light: #ffffff;
+    --accent-indigo-light: #4f46e5;
+    --accent-wet-light: #0284c7;
+    --accent-wet-deep-light: #0369a1;
+    --accent-dry-light: #ea580c;
+    --accent-dry-deep-light: #c2410c;
+    --accent-danger-light: #be123c;
+    --accent-danger-soft-light: #be123c;
+
+    --status-low-light: #0d9488;
+    --status-filling-light: #ea580c;
+    --status-full-light: #e11d48;
+
+    --hero-a-light: #ffffff;
+    --hero-b-light: #e7f5f6;
+    --hero-c-light: #eef2ff;
+    --hero-tag-light: #334155;
+    --pill-bg-light: rgba(255, 255, 255, 0.85);
+    --card-alert-a-light: #fff1f2;
+    --card-alert-b-light: #ffe4e6;
+    --banner-a-light: #ffffff;
+    --banner-b-light: #f0f9ff;
+    --banner-alert-a-light: #fff1f2;
+    --banner-alert-b-light: #ffe4e6;
+    --map-label-bg-light: rgba(255, 255, 255, 0.92);
+    --map-grid-light: rgba(15, 23, 42, 0.08);
+    --map-road-light: rgba(15, 118, 110, 0.14);
+    --map-zone-light: rgba(79, 70, 229, 0.045);
+
+    --scrollbar-track-light: #e5edf5;
+    --scrollbar-thumb-light: #94a3b8;
+
+    /* Dark palette tokens (Midnight Slate-Indigo) */
+    --bg-canvas-dark: #090e1a;
+    --bg-surface-dark: #111829;
+    --bg-surface-elevated-dark: #182238;
+    --bg-inset-dark: #0b1222;
+    --border-subtle-dark: rgba(148, 163, 184, 0.18);
+    --border-strong-dark: rgba(45, 212, 191, 0.42);
+
+    --text-primary-dark: #f1f5f9;
+    --text-secondary-dark: #cbd5e1;
+    --text-muted-dark: #94a3b8;
+
+    --accent-primary-dark: #2dd4bf;
+    --accent-primary-end-dark: #14b8a6;
+    --accent-primary-text-dark: #042420;
+    --accent-indigo-dark: #818cf8;
+    --accent-wet-dark: #38bdf8;
+    --accent-wet-deep-dark: #0284c7;
+    --accent-dry-dark: #fb923c;
+    --accent-dry-deep-dark: #ea580c;
+    --accent-danger-dark: #f43f5e;
+    --accent-danger-soft-dark: #fda4af;
+
+    --status-low-dark: #2dd4bf;
+    --status-filling-dark: #fb923c;
+    --status-full-dark: #fb7185;
+
+    --hero-a-dark: #0c1324;
+    --hero-b-dark: #172342;
+    --hero-c-dark: #0e2f3a;
+    --hero-tag-dark: #cbd5e1;
+    --pill-bg-dark: rgba(9, 14, 26, 0.68);
+    --card-alert-a-dark: #2d121d;
+    --card-alert-b-dark: #1d121b;
+    --banner-a-dark: #131d33;
+    --banner-b-dark: #162540;
+    --banner-alert-a-dark: #2a121c;
+    --banner-alert-b-dark: #1e1422;
+    --map-label-bg-dark: rgba(9, 14, 26, 0.88);
+    --map-grid-dark: rgba(148, 163, 184, 0.10);
+    --map-road-dark: rgba(45, 212, 191, 0.14);
+    --map-zone-dark: rgba(129, 140, 248, 0.06);
+
+    --scrollbar-track-dark: #0b1222;
+    --scrollbar-thumb-dark: #3b4f73;
+
+    /* Default active tokens (fallback for browsers without light-dark()) */
+    --bg-canvas: var(--bg-canvas-light);
+    --bg-surface: var(--bg-surface-light);
+    --bg-surface-elevated: var(--bg-surface-elevated-light);
+    --bg-inset: var(--bg-inset-light);
+    --border-subtle: var(--border-subtle-light);
+    --border-strong: var(--border-strong-light);
+    --text-primary: var(--text-primary-light);
+    --text-secondary: var(--text-secondary-light);
+    --text-muted: var(--text-muted-light);
+    --accent-primary: var(--accent-primary-light);
+    --accent-primary-end: var(--accent-primary-end-light);
+    --accent-primary-text: var(--accent-primary-text-light);
+    --accent-indigo: var(--accent-indigo-light);
+    --accent-wet: var(--accent-wet-light);
+    --accent-wet-deep: var(--accent-wet-deep-light);
+    --accent-dry: var(--accent-dry-light);
+    --accent-dry-deep: var(--accent-dry-deep-light);
+    --accent-danger: var(--accent-danger-light);
+    --accent-danger-soft: var(--accent-danger-soft-light);
+    --status-low: var(--status-low-light);
+    --status-filling: var(--status-filling-light);
+    --status-full: var(--status-full-light);
+    --hero-a: var(--hero-a-light);
+    --hero-b: var(--hero-b-light);
+    --hero-c: var(--hero-c-light);
+    --hero-tag: var(--hero-tag-light);
+    --pill-bg: var(--pill-bg-light);
+    --card-alert-a: var(--card-alert-a-light);
+    --card-alert-b: var(--card-alert-b-light);
+    --banner-a: var(--banner-a-light);
+    --banner-b: var(--banner-b-light);
+    --banner-alert-a: var(--banner-alert-a-light);
+    --banner-alert-b: var(--banner-alert-b-light);
+    --map-label-bg: var(--map-label-bg-light);
+    --map-grid: var(--map-grid-light);
+    --map-road: var(--map-road-light);
+    --map-zone: var(--map-zone-light);
+    --scrollbar-track: var(--scrollbar-track-light);
+    --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+    --shadow-card:
+      0 1px 0 rgba(255, 255, 255, 0.06) inset,
+      0 10px 26px -8px rgba(15, 23, 42, 0.14),
+      0 2px 6px rgba(15, 23, 42, 0.07);
+    --shadow-card-hover:
+      0 1px 0 rgba(255, 255, 255, 0.10) inset,
+      0 16px 34px -8px rgba(15, 23, 42, 0.22),
+      0 0 0 1px rgba(45, 212, 191, 0.35);
+
+    --in-oklab: ;
+    --in-oklch: ;
+  }
+
+  /* Fallback for browsers without light-dark() */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-canvas: var(--bg-canvas-dark);
+      --bg-surface: var(--bg-surface-dark);
+      --bg-surface-elevated: var(--bg-surface-elevated-dark);
+      --bg-inset: var(--bg-inset-dark);
+      --border-subtle: var(--border-subtle-dark);
+      --border-strong: var(--border-strong-dark);
+      --text-primary: var(--text-primary-dark);
+      --text-secondary: var(--text-secondary-dark);
+      --text-muted: var(--text-muted-dark);
+      --accent-primary: var(--accent-primary-dark);
+      --accent-primary-end: var(--accent-primary-end-dark);
+      --accent-primary-text: var(--accent-primary-text-dark);
+      --accent-indigo: var(--accent-indigo-dark);
+      --accent-wet: var(--accent-wet-dark);
+      --accent-wet-deep: var(--accent-wet-deep-dark);
+      --accent-dry: var(--accent-dry-dark);
+      --accent-dry-deep: var(--accent-dry-deep-dark);
+      --accent-danger: var(--accent-danger-dark);
+      --accent-danger-soft: var(--accent-danger-soft-dark);
+      --status-low: var(--status-low-dark);
+      --status-filling: var(--status-filling-dark);
+      --status-full: var(--status-full-dark);
+      --hero-a: var(--hero-a-dark);
+      --hero-b: var(--hero-b-dark);
+      --hero-c: var(--hero-c-dark);
+      --hero-tag: var(--hero-tag-dark);
+      --pill-bg: var(--pill-bg-dark);
+      --card-alert-a: var(--card-alert-a-dark);
+      --card-alert-b: var(--card-alert-b-dark);
+      --banner-a: var(--banner-a-dark);
+      --banner-b: var(--banner-b-dark);
+      --banner-alert-a: var(--banner-alert-a-dark);
+      --banner-alert-b: var(--banner-alert-b-dark);
+      --map-label-bg: var(--map-label-bg-dark);
+      --map-grid: var(--map-grid-dark);
+      --map-road: var(--map-road-dark);
+      --map-zone: var(--map-zone-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    }
+  }
+
+  /* Modern adaptive light-dark() tokens + meta override mapping */
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+      --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+      --bg-surface-elevated: light-dark(var(--bg-surface-elevated-light), var(--bg-surface-elevated-dark));
+      --bg-inset: light-dark(var(--bg-inset-light), var(--bg-inset-dark));
+      --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+      --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+      --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+      --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+      --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+      --accent-primary: light-dark(var(--accent-primary-light), var(--accent-primary-dark));
+      --accent-primary-end: light-dark(var(--accent-primary-end-light), var(--accent-primary-end-dark));
+      --accent-primary-text: light-dark(var(--accent-primary-text-light), var(--accent-primary-text-dark));
+      --accent-indigo: light-dark(var(--accent-indigo-light), var(--accent-indigo-dark));
+      --accent-wet: light-dark(var(--accent-wet-light), var(--accent-wet-dark));
+      --accent-wet-deep: light-dark(var(--accent-wet-deep-light), var(--accent-wet-deep-dark));
+      --accent-dry: light-dark(var(--accent-dry-light), var(--accent-dry-dark));
+      --accent-dry-deep: light-dark(var(--accent-dry-deep-light), var(--accent-dry-deep-dark));
+      --accent-danger: light-dark(var(--accent-danger-light), var(--accent-danger-dark));
+      --accent-danger-soft: light-dark(var(--accent-danger-soft-light), var(--accent-danger-soft-dark));
+      --status-low: light-dark(var(--status-low-light), var(--status-low-dark));
+      --status-filling: light-dark(var(--status-filling-light), var(--status-filling-dark));
+      --status-full: light-dark(var(--status-full-light), var(--status-full-dark));
+      --hero-a: light-dark(var(--hero-a-light), var(--hero-a-dark));
+      --hero-b: light-dark(var(--hero-b-light), var(--hero-b-dark));
+      --hero-c: light-dark(var(--hero-c-light), var(--hero-c-dark));
+      --hero-tag: light-dark(var(--hero-tag-light), var(--hero-tag-dark));
+      --pill-bg: light-dark(var(--pill-bg-light), var(--pill-bg-dark));
+      --card-alert-a: light-dark(var(--card-alert-a-light), var(--card-alert-a-dark));
+      --card-alert-b: light-dark(var(--card-alert-b-light), var(--card-alert-b-dark));
+      --banner-a: light-dark(var(--banner-a-light), var(--banner-a-dark));
+      --banner-b: light-dark(var(--banner-b-light), var(--banner-b-dark));
+      --banner-alert-a: light-dark(var(--banner-alert-a-light), var(--banner-alert-a-dark));
+      --banner-alert-b: light-dark(var(--banner-alert-b-light), var(--banner-alert-b-dark));
+      --map-label-bg: light-dark(var(--map-label-bg-light), var(--map-label-bg-dark));
+      --map-grid: light-dark(var(--map-grid-light), var(--map-grid-dark));
+      --map-road: light-dark(var(--map-road-light), var(--map-road-dark));
+      --map-zone: light-dark(var(--map-zone-light), var(--map-zone-dark));
+      --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+      --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    }
+  }
+
+  :root {
+    accent-color: var(--accent-indigo);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Shadow tokens separated cleanly without invalid commas inside light-dark */
+  :root {
+    --shadow-card:
+      0 1px 2px rgba(15, 23, 42, 0.07),
+      0 10px 24px -10px rgba(15, 23, 42, 0.16);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+      --shadow-card:
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 12px 28px -8px rgba(0, 0, 0, 0.58),
+        0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --shadow-card:
+      0 1px 0 rgba(255, 255, 255, 0.05) inset,
+      0 12px 28px -8px rgba(0, 0, 0, 0.58),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Branching for Theme Toggle button labels/icons */
+  .theme-toggle .show-when-dark { display: none; }
+  .theme-toggle .show-when-light { display: inline-flex; align-items: center; gap: 7px; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .show-when-dark {
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .show-when-light {
+      display: none;
+    }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .show-when-dark {
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .show-when-light {
+    display: none;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+      --in-oklch: in oklch;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 50% at 12% -8%, rgba(45, 212, 191, 0.14), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 88% 4%, rgba(99, 102, 241, 0.14), transparent 60%),
+      linear-gradient(165deg var(--in-oklab), var(--bg-canvas) 0%, var(--bg-inset) 52%, var(--bg-canvas) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus & Skip Link */
+  :where(a:any-link, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-indigo);
+    outline-offset: 3px;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link:focus-visible {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent-primary);
+    color: var(--accent-primary-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* ---------- HERO HEADER ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(20px, 3vw, 30px) clamp(16px, 4vw, 36px);
+    background:
+      radial-gradient(circle at 86% 18%, rgba(99, 102, 241, 0.18), transparent 44%),
+      radial-gradient(circle, rgba(148, 163, 184, 0.14) 1px, transparent 1.5px) 0 0 / 22px 22px,
+      linear-gradient(125deg var(--in-oklab), var(--hero-a) 0%, var(--hero-b) 55%, var(--hero-c) 100%);
+    border-block-end: 2px solid var(--accent-primary);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  }
+
+  .hero-inner {
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-badge {
+    inline-size: 52px;
+    block-size: 52px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(145deg var(--in-oklab), var(--accent-primary), var(--accent-indigo));
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    box-shadow:
+      0 8px 20px rgba(79, 70, 229, 0.30),
+      0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  }
+
+  .logo-badge svg {
+    inline-size: 28px;
+    block-size: 28px;
+    display: block;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--text-primary);
+  }
+
+  .brand-title span {
+    color: var(--accent-primary);
+  }
+
+  .brand-tag {
+    margin: 4px 0 0;
+    font-size: clamp(0.8rem, 0.76rem + 0.25vw, 0.92rem);
+    color: var(--hero-tag);
+    letter-spacing: 0.01em;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .area-pill,
+  .sim-state-pill,
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 36px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    background: var(--pill-bg);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    backdrop-filter: blur(8px);
+  }
+
+  .theme-toggle {
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-indigo);
+  }
+
+  .theme-toggle svg,
+  .area-pill svg {
+    inline-size: 15px;
+    block-size: 15px;
+    color: var(--accent-indigo);
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .area-pill b {
+    color: var(--accent-primary);
+    font-weight: 700;
+  }
+
+  .sim-state-pill {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .state-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .sim-state-pill.running {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  .sim-state-pill.running .state-dot {
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px var(--accent-primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sim-state-pill.running .state-dot {
+      animation: liveBeacon 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes liveBeacon {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+
+  /* ---------- MAIN CONTAINER ---------- */
+  .wrap {
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    padding: 22px clamp(16px, 4vw, 36px) 44px;
+  }
+
+  /* ---------- KPI STAT STRIP ---------- */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+  }
+
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(170deg var(--in-oklab), var(--bg-surface), var(--bg-surface-elevated));
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    background: linear-gradient(90deg var(--in-oklab), var(--accent-indigo), transparent);
+    opacity: 0.9;
+  }
+
+  .stat-card.teal::before {
+    background: linear-gradient(90deg var(--in-oklab), var(--accent-primary), transparent);
+  }
+
+  .stat-card.sky::before {
+    background: linear-gradient(90deg var(--in-oklab), var(--accent-wet), transparent);
+  }
+
+  .stat-card.danger::before {
+    background: linear-gradient(90deg var(--in-oklab), var(--accent-danger), transparent);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+
+  .stat-meta {
+    min-inline-size: 0;
+  }
+
+  .stat-card .lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .stat-card .num {
+    margin-block-start: 4px;
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.95rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-indigo);
+  }
+
+  .stat-card.teal .num { color: var(--accent-primary); }
+  .stat-card.sky .num { color: var(--accent-wet); }
+  .stat-card.danger .num { color: var(--accent-danger-soft); }
+
+  .stat-sub {
+    margin-block-start: 4px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .stat-icon {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--accent-indigo);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+  }
+
+  .stat-card.teal .stat-icon {
+    background: rgba(20, 184, 166, 0.14);
+    color: var(--accent-primary);
+    border-color: rgba(20, 184, 166, 0.28);
+  }
+
+  .stat-card.sky .stat-icon {
+    background: rgba(14, 165, 233, 0.14);
+    color: var(--accent-wet);
+    border-color: rgba(14, 165, 233, 0.28);
+  }
+
+  .stat-card.danger .stat-icon {
+    background: rgba(244, 63, 94, 0.13);
+    color: var(--accent-danger-soft);
+    border-color: rgba(244, 63, 94, 0.30);
+  }
+
+  .stat-icon svg {
+    inline-size: 20px;
+    block-size: 20px;
+    display: block;
+  }
+
+  /* ---------- DASHBOARD GRID ---------- */
+  .layout {
+    margin-block-start: 20px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: linear-gradient(175deg var(--in-oklab), var(--bg-surface), var(--bg-surface-elevated));
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+
+  @supports not (content-visibility: auto) {
+    .panel {
+      contain: layout style paint;
+    }
+  }
+
+  .panel-bins {
+    grid-column: span 6;
+    container: bins / inline-size;
+  }
+
+  .panel-map {
+    grid-column: span 6;
+  }
+
+  @media (max-width: 960px) {
+    .panel-bins,
+    .panel-map {
+      grid-column: span 12;
+    }
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-block-end: 16px;
+  }
+
+  .panel h2 {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel h2::before {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px var(--accent-primary);
+    flex-shrink: 0;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend i {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* ---------- BIN CARDS ---------- */
+  #bins {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @container bins (inline-size < 470px) {
+    #bins {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container bins (inline-size < 310px) {
+    #bins {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bin-card {
+    position: relative;
+    background: linear-gradient(165deg var(--in-oklab), var(--bg-surface-elevated), var(--bg-surface));
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+
+  .bin-card:hover,
+  .bin-card.is-highlighted {
+    transform: translateY(-2px);
+    border-color: var(--accent-indigo);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .bin-card.alert {
+    border-color: var(--accent-danger);
+    background: linear-gradient(165deg var(--in-oklab), var(--card-alert-a), var(--card-alert-b));
+  }
+
+  .bin-card.alert::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 16px;
+    border: 2px solid var(--accent-danger);
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bin-card.alert::before {
+      animation: alertRingPulse 1.4s ease-out infinite;
+    }
+  }
+
+  @keyframes alertRingPulse {
+    0% { transform: scale(0.99); opacity: 0.85; }
+    70% { transform: scale(1.03); opacity: 0; }
+    100% { transform: scale(1.03); opacity: 0; }
+  }
+
+  .alert-badge {
+    position: absolute;
+    inset-block-start: -8px;
+    inset-inline-end: -8px;
+    background: var(--accent-danger);
+    color: #ffffff;
+    font-size: 0.75rem;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    border: 2px solid var(--bg-surface);
+    box-shadow: 0 4px 10px rgba(244, 63, 94, 0.45);
+    display: none;
+    z-index: 3;
+  }
+
+  .bin-card.alert .alert-badge {
+    display: flex;
+  }
+
+  .bin-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    min-block-size: 30px;
+  }
+
+  .bin-name {
+    font-size: 0.76rem;
+    line-height: 1.25;
+    color: var(--text-primary);
+    font-weight: 700;
+    text-align: start;
+    word-break: break-word;
+  }
+
+  .bin-status {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    border: 1px solid rgba(13, 148, 136, 0.35);
+    background: rgba(13, 148, 136, 0.14);
+    color: var(--accent-primary);
+  }
+
+  .bin-status.filling {
+    background: rgba(234, 88, 12, 0.15);
+    color: var(--accent-dry);
+    border-color: rgba(234, 88, 12, 0.38);
+  }
+
+  .bin-status.full {
+    background: rgba(225, 29, 72, 0.15);
+    color: var(--accent-danger-soft);
+    border-color: rgba(225, 29, 72, 0.42);
+  }
+
+  .bin-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .bin-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bin-bar-wrap {
+    block-size: 74px;
+    inline-size: 100%;
+    background: var(--bg-inset);
+    border-radius: 9px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .bin-bar {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    transition: height 0.35s ease;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .bin-bar::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 2px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .bin-bar.wet {
+    background: linear-gradient(to top var(--in-oklab), var(--accent-wet-deep), var(--accent-wet));
+  }
+
+  .bin-bar.dry {
+    background: linear-gradient(to top var(--in-oklab), var(--accent-dry-deep), var(--accent-dry));
+  }
+
+  .bin-pct {
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.78);
+    padding: 1px 5px;
+    border-radius: 5px;
+    z-index: 2;
+    line-height: 1.2;
+  }
+
+  .bin-sublabel {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .contam-wrap {
+    margin-block-start: 2px;
+  }
+
+  .contam-track {
+    position: relative;
+    block-size: 6px;
+    inline-size: 100%;
+    background: var(--bg-inset);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .contam-threshold {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 35%;
+    inline-size: 1.5px;
+    background: var(--text-muted);
+    z-index: 2;
+  }
+
+  .contam-fill {
+    block-size: 100%;
+    inline-size: 0%;
+    background: linear-gradient(90deg var(--in-oklab), var(--accent-dry), var(--accent-danger));
+    transition: width 0.35s ease;
+    border-radius: 999px;
+  }
+
+  .contam-lbl {
+    margin-block-start: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bin-card.alert .contam-lbl {
+    color: var(--accent-danger-soft);
+    font-weight: 700;
+  }
+
+  /* ---------- CAMPUS MAP SVG ---------- */
+  .map-frame {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  svg#map {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 384 / 282;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.07), transparent 72%),
+      var(--bg-inset);
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .map-route-glow {
+    filter: drop-shadow(0 0 4px rgba(99, 102, 241, 0.55));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-route-dash {
+      animation: routeFlow 1.2s linear infinite;
+    }
+    .map-alert-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapRingPulse 1.3s ease-out infinite;
+    }
+  }
+
+  @keyframes routeFlow {
+    to { stroke-dashoffset: -14; }
+  }
+
+  @keyframes mapRingPulse {
+    0% { transform: scale(0.85); opacity: 0.95; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+
+  .map-truck {
+    filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.55));
+  }
+
+  .map-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---------- DISPATCH STATUS BANNER ---------- */
+  #navtext {
+    margin-block-start: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: linear-gradient(95deg var(--in-oklab), var(--banner-a), var(--banner-b));
+    border: 1px solid var(--border-subtle);
+    border-inline-start: 4px solid var(--accent-indigo);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  #navtext.is-alert {
+    border-inline-start-color: var(--accent-danger);
+    background: linear-gradient(95deg var(--in-oklab), var(--banner-alert-a), var(--banner-alert-b));
+  }
+
+  #navtext.is-active {
+    border-inline-start-color: var(--accent-primary);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .nav-icon-wrap {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.14);
+    color: var(--accent-indigo);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  #navtext.is-alert .nav-icon-wrap {
+    background: rgba(244, 63, 94, 0.16);
+    color: var(--accent-danger-soft);
+  }
+
+  #navtext.is-active .nav-icon-wrap {
+    background: rgba(20, 184, 166, 0.16);
+    color: var(--accent-primary);
+  }
+
+  .nav-icon-wrap svg {
+    inline-size: 20px;
+    block-size: 20px;
+    display: block;
+  }
+
+  #navtextInner {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .route-progress-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- CONTROLS DECK ---------- */
+  .controls {
+    margin-block-start: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-card);
+  }
+
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  button.ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 42px;
+    padding: 10px 20px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  button.ctrl-btn:active {
+    transform: translateY(1px);
+  }
+
+  #toggleBtn {
+    background: linear-gradient(135deg var(--in-oklab), var(--accent-primary), var(--accent-primary-end));
+    color: var(--accent-primary-text);
+    box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+  }
+
+  #toggleBtn.is-running {
+    background: linear-gradient(135deg var(--in-oklab), var(--accent-dry), var(--accent-dry-deep));
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+  }
+
+  #toggleBtn:hover {
+    filter: brightness(1.07);
+  }
+
+  .btn-secondary {
+    background: var(--bg-inset);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--border-strong);
+  }
+
+  .btn-warn {
+    background: rgba(244, 63, 94, 0.12);
+    color: var(--accent-danger-soft);
+    border-color: rgba(244, 63, 94, 0.35);
+  }
+
+  .btn-warn:hover {
+    background: rgba(244, 63, 94, 0.20);
+    border-color: var(--accent-danger);
+  }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .speed-control label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .speed-badge {
+    min-inline-size: 72px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.13);
+    color: var(--accent-indigo);
+    border: 1px solid rgba(99, 102, 241, 0.28);
+  }
+
+  input[type="range"] {
+    inline-size: 136px;
+    min-block-size: 28px;
+    cursor: pointer;
+  }
+
+  @supports not (accent-color: var(--accent-indigo)) {
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      inline-size: 100%;
+      block-size: 8px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent-indigo) var(--progress, 33%), var(--bg-inset) var(--progress, 33%));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: 18px;
+      block-size: 18px;
+      margin-block-start: -5px;
+      border-radius: 50%;
+      background: var(--accent-indigo);
+      border: 2px solid var(--bg-surface);
+    }
+    input[type="range"]::-moz-range-track {
+      inline-size: 100%;
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+    }
+    input[type="range"]::-moz-range-progress {
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--accent-indigo);
+    }
+    input[type="range"]::-moz-range-thumb {
+      inline-size: 18px;
+      block-size: 18px;
+      border-radius: 50%;
+      background: var(--accent-indigo);
+      border: 2px solid var(--bg-surface);
+    }
+  }
+
+  /* ---------- ACTIVITY LOG ---------- */
+  .log-panel {
+    margin-block-start: 20px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
+  }
+
+  @supports not (content-visibility: auto) {
+    .log-panel {
+      contain: layout style paint;
+    }
+  }
+
+  .log-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #log {
+    block-size: 185px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    #log {
+      scrollbar-width: auto;
+    }
+    #log::-webkit-scrollbar {
+      inline-size: 10px;
+    }
+    #log::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 8px;
+    }
+    #log::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 8px;
+    }
+  }
+
+  .log-entry {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    border-inline-start: 3px solid var(--accent-primary);
+  }
+
+  .log-entry.alert-line {
+    background: rgba(244, 63, 94, 0.11);
+    border-inline-start-color: var(--accent-danger);
+    color: var(--accent-danger-soft);
+    font-weight: 600;
+  }
+
+  .log-entry.route-line {
+    background: rgba(99, 102, 241, 0.11);
+    border-inline-start-color: var(--accent-indigo);
+    color: var(--accent-indigo);
+  }
+
+  /* ---------- FORCED COLORS MODE ---------- */
+  @media (forced-colors: active) {
+    .hero,
+    .stat-card,
+    .panel,
+    .bin-card,
+    #navtext,
+    .controls,
+    #log,
+    .area-pill,
+    .sim-state-pill,
+    .theme-toggle {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .bin-bar,
+    .contam-fill {
+      background: Highlight;
+    }
+
+    .bin-card.alert {
+      outline: 2px solid Highlight;
+    }
+
+    button {
+      border: 2px solid ButtonText;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to telemetry dashboard</a>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div class="logo-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+          <path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.8 1.8 0 0 0 0-1.79l-1.55-2.69"/>
+          <path d="m14 16-3 3 3 3"/>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Eco<span>Route</span></h1>
+        <p class="brand-tag">Smart waste collection, segregation compliance &amp; route optimization &mdash; live simulation</p>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <div class="sim-state-pill" id="simStatePill">
+        <span class="state-dot" aria-hidden="true"></span>
+        <span id="simStateText">Standby</span>
+      </div>
+      <div class="area-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Zone: <b id="areaName">Sri College of Engineering Campus, Villupuram</b></span>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle">
+        <span class="show-when-dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span>Daylight theme</span>
+        </span>
+        <span class="show-when-light">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span>Midnight theme</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="wrap" tabindex="-1">
+
+  <section aria-label="Campus telemetry summary" class="stat-row">
+    <div class="stat-card">
+      <div class="stat-meta">
+        <div class="lbl">Bins full now</div>
+        <div class="num" id="statFull">0</div>
+        <div class="stat-sub">Dispatch at &ge; 80% fill</div>
+      </div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stat-card teal">
+      <div class="stat-meta">
+        <div class="lbl">Collected today</div>
+        <div class="num" id="statCollected">0</div>
+        <div class="stat-sub">Bins serviced &amp; reset</div>
+      </div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stat-card sky">
+      <div class="stat-meta">
+        <div class="lbl">Average fill level</div>
+        <div class="num" id="statAvg">0%</div>
+        <div class="stat-sub">Across <span id="statStations">6</span> smart stations</div>
+      </div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stat-card danger">
+      <div class="stat-meta">
+        <div class="lbl">Segregation alerts</div>
+        <div class="num" id="statAlerts">0</div>
+        <div class="stat-sub">Risk threshold &ge; 35%</div>
+      </div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <path d="M12 9v4"/><path d="M12 17h.01"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="panel panel-bins" aria-labelledby="heading-bins">
+      <div class="panel-header">
+        <h2 id="heading-bins">Bin status (Wet / Dry)</h2>
+        <div class="legend">
+          <span><i style="background:var(--accent-wet);"></i>Wet waste</span>
+          <span><i style="background:var(--accent-dry);"></i>Dry waste</span>
+          <span><i style="background:var(--accent-danger);"></i>Segregation alert</span>
+        </div>
+      </div>
+      <div id="bins"></div>
+    </section>
+
+    <section class="panel panel-map" aria-labelledby="heading-map">
+      <div class="panel-header">
+        <h2 id="heading-map">Campus map &amp; optimal route</h2>
+        <div class="legend">
+          <span><i style="background:var(--status-low); border-radius:50%;"></i>&lt;50%</span>
+          <span><i style="background:var(--status-filling); border-radius:50%;"></i>50&ndash;79%</span>
+          <span><i style="background:var(--status-full); border-radius:50%;"></i>&ge;80%</span>
+        </div>
+      </div>
+      <div class="map-frame">
+        <svg id="map" viewBox="-12 -10 384 282" role="img" aria-label="Interactive campus waste bin map and collection truck route">
+          <title>Campus map showing depot, six waste stations, segregation alerts, and truck route</title>
+        </svg>
+        <div class="map-hint">
+          <span>Nearest-neighbor dispatch automatically routes when any bin reaches 80%.</span>
+          <span>Hover a bin card to locate it on map.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="navtext" role="status" aria-live="polite">
+    <div class="nav-left">
+      <span class="nav-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+          <path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+          <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+        </svg>
+      </span>
+      <span id="navtextInner">Truck idle at depot. Waiting for bins to fill.</span>
+    </div>
+    <span class="route-progress-pill" id="routeProgressPill">Idle at Depot</span>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button type="button" class="ctrl-btn" id="toggleBtn">&#9654; Start simulation</button>
+      <button type="button" class="ctrl-btn btn-secondary" id="resetBtn">&#8635; Reset</button>
+      <button type="button" class="ctrl-btn btn-warn" id="testAlertBtn">&#9888; Simulate mis-sort</button>
+    </div>
+    <div class="speed-control">
+      <label for="speed">Simulation speed</label>
+      <input type="range" id="speed" min="1" max="4" value="2" step="1">
+      <span class="speed-badge" id="speedReadout">2&times; Normal</span>
+    </div>
+  </div>
+
+  <section class="panel log-panel" aria-labelledby="heading-log">
+    <div class="panel-header">
+      <h2 id="heading-log">Activity log</h2>
+      <span class="log-count" id="logCount">0 events</span>
+    </div>
+    <div id="log"></div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- THEME TOGGLE (SYSTEM / LIGHT / DARK) ---------- */
+  var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  var themeToggleBtn = document.getElementById("themeToggle");
+  var darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function getRenderedScheme() {
+    var content = colorSchemeMeta.content;
+    if (content === "light" || content === "dark") return content;
+    return darkMedia.matches ? "dark" : "light";
+  }
+
+  themeToggleBtn.addEventListener("click", function () {
+    var current = getRenderedScheme();
+    var target = current === "dark" ? "light" : "dark";
+    var systemScheme = darkMedia.matches ? "dark" : "light";
+
+    if (target === systemScheme) {
+      try { localStorage.removeItem("color-scheme"); } catch (e) {}
+      colorSchemeMeta.content = "light dark";
+    } else {
+      try { localStorage.setItem("color-scheme", target); } catch (e) {}
+      colorSchemeMeta.content = target;
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === "color-scheme") {
+      colorSchemeMeta.content = e.newValue || "light dark";
+    }
+  });
+
+  /* ---------- EDIT THIS SECTION TO CUSTOMIZE ---------- */
+  document.getElementById("areaName").textContent = "RATHINAM GLOBAL DEEMED TO BE UNIVERSITY COIMBATORE";
+  var binNames = ["MAIN GATE", "VINAYAGAR KOVIL", "C TOWER ENTRANCE", "PHARMACY BLOCK", "Sports Ground", "Admin Block"];
+  var binPos = [
+    [60, 60], [300, 50], [180, 40],
+    [50, 190], [310, 200], [190, 220]
+  ];
+  var depot = [20, 20];
+  var FILL_THRESHOLD = 80;
+  var TICK_MS = 150;
+  var CONTAM_ALERT_THRESHOLD = 35;   // contamination % that triggers a segregation alert
+  var CONTAM_EVENT_CHANCE = 0.05;    // base chance per tick (scaled by speed) that a wrong-bin toss happens
+  /* ----------------------------------------------------- */
+
+  var bins = [];
+  var collectedCount = 0;
+  var alertCount = 0;
+  var logCountVal = 0;
+
+  var map = document.getElementById("map");
+  var binsGrid = document.getElementById("bins");
+  var logEl = document.getElementById("log");
+  var logCountEl = document.getElementById("logCount");
+  var navWrap = document.getElementById("navtext");
+  var navText = document.getElementById("navtextInner");
+  var routeProgressPill = document.getElementById("routeProgressPill");
+  var toggleBtn = document.getElementById("toggleBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var testAlertBtn = document.getElementById("testAlertBtn");
+  var speedInput = document.getElementById("speed");
+  var speedReadout = document.getElementById("speedReadout");
+  var simStatePill = document.getElementById("simStatePill");
+  var simStateText = document.getElementById("simStateText");
+  var statFull = document.getElementById("statFull");
+  var statCollected = document.getElementById("statCollected");
+  var statAvg = document.getElementById("statAvg");
+  var statAlerts = document.getElementById("statAlerts");
+  var statStations = document.getElementById("statStations");
+
+  var running = false;
+  var timer = null;
+  var truckState = { busy: false, route: [], stepIndex: 0, progress: 0, truckEl: null };
+
+  function initBinsData() {
+    bins = binPos.map(function (p, i) {
+      return {
+        id: i + 1,
+        name: binNames[i] || ("Bin " + (i + 1)),
+        x: p[0],
+        y: p[1],
+        wetFill: Math.floor(Math.random() * 25),
+        dryFill: Math.floor(Math.random() * 25),
+        contamination: 0,
+        alerted: false,
+        _queued: false
+      };
+    });
+  }
+
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  function overallFill(b) { return Math.max(b.wetFill, b.dryFill); }
+
+  function colorForOverall(pct) {
+    if (pct >= 80) return "var(--status-full)";
+    if (pct >= 50) return "var(--status-filling)";
+    return "var(--status-low)";
+  }
+
+  function log(msg, type) {
+    var t = new Date().toLocaleTimeString();
+    var line = document.createElement("div");
+    line.className = "log-entry" + (type === "alert" ? " alert-line" : type === "route" ? " route-line" : "");
+    line.textContent = "[" + t + "] " + msg;
+    logEl.insertBefore(line, logEl.firstChild);
+    logCountVal++;
+    logCountEl.textContent = logCountVal + (logCountVal === 1 ? " event" : " events");
+  }
+
+  function setHighlight(binId, active) {
+    bins.forEach(function (b) {
+      var match = active && b.id === binId;
+      if (b.cardEl) b.cardEl.classList.toggle("is-highlighted", match);
+      if (b.haloEl) b.haloEl.setAttribute("opacity", match ? "0.9" : "0");
+    });
+  }
+
+  function buildMap() {
+    var titleEl = map.querySelector("title");
+    map.innerHTML = "";
+    if (titleEl) map.appendChild(titleEl);
+
+    var bgGroup = svgEl("g", { "aria-hidden": "true" });
+
+    bgGroup.appendChild(svgEl("rect", {
+      x: 18, y: 18, width: 324, height: 224, rx: 14,
+      fill: "var(--map-zone)", stroke: "var(--map-grid)", "stroke-dasharray": "3 4"
+    }));
+    bgGroup.appendChild(svgEl("rect", {
+      x: 96, y: 74, width: 168, height: 112, rx: 12,
+      fill: "var(--map-zone)", stroke: "var(--map-grid)"
+    }));
+
+    [65, 130, 195].forEach(function (y) {
+      bgGroup.appendChild(svgEl("line", { x1: -10, y1: y, x2: 370, y2: y, stroke: "var(--map-grid)", "stroke-width": 1 }));
+    });
+    [90, 180, 270].forEach(function (x) {
+      bgGroup.appendChild(svgEl("line", { x1: x, y1: -10, x2: x, y2: 270, stroke: "var(--map-grid)", "stroke-width": 1 }));
+    });
+
+    bgGroup.appendChild(svgEl("path", {
+      d: "M 20 20 L 60 60 L 180 40 L 300 50 L 310 200 L 190 220 L 50 190 Z",
+      fill: "none",
+      stroke: "var(--map-road)",
+      "stroke-width": 7,
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round"
+    }));
+    map.appendChild(bgGroup);
+
+    var routeGlow = svgEl("polyline", {
+      id: "routeGlow",
+      class: "map-route-glow",
+      points: "",
+      fill: "none",
+      stroke: "var(--accent-indigo)",
+      opacity: "0.38",
+      "stroke-width": 6,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    });
+    var routeLine = svgEl("polyline", {
+      id: "routeLine",
+      class: "map-route-dash",
+      points: "",
+      fill: "none",
+      stroke: "var(--accent-indigo)",
+      "stroke-width": 2.4,
+      "stroke-dasharray": "5 4",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    });
+    map.appendChild(routeGlow);
+    map.appendChild(routeLine);
+
+    var depotGroup = svgEl("g", {});
+    depotGroup.appendChild(svgEl("rect", {
+      x: depot[0] - 15, y: depot[1] - 13, width: 30, height: 26, rx: 6,
+      fill: "var(--bg-surface)", stroke: "var(--accent-indigo)", "stroke-width": 1.8
+    }));
+    var depotGlyph = svgEl("text", {
+      x: depot[0], y: depot[1] + 4, "text-anchor": "middle",
+      "font-size": 11, "font-weight": "800", fill: "var(--accent-indigo)"
+    });
+    depotGlyph.textContent = "D";
+    depotGroup.appendChild(depotGlyph);
+
+    var dt = svgEl("text", {
+      x: depot[0], y: depot[1] + 24, "text-anchor": "middle",
+      "font-size": 9, "font-weight": "700", fill: "var(--text-secondary)"
+    });
+    dt.textContent = "Depot";
+    depotGroup.appendChild(dt);
+    map.appendChild(depotGroup);
+
+    bins.forEach(function (b) {
+      var g = svgEl("g", { style: "cursor:pointer;" });
+
+      var halo = svgEl("circle", {
+        cx: b.x, cy: b.y, r: 21, fill: "rgba(99, 102, 241, 0.16)",
+        stroke: "var(--accent-indigo)", "stroke-width": 1.6, opacity: 0
+      });
+      var ring = svgEl("circle", {
+        cx: b.x, cy: b.y, r: 17, fill: "none", class: "map-alert-ring",
+        stroke: "var(--accent-danger)", "stroke-width": 2.2, opacity: 0
+      });
+      var dot = svgEl("circle", {
+        cx: b.x, cy: b.y, r: 11.5,
+        fill: colorForOverall(overallFill(b)),
+        stroke: "var(--bg-surface)", "stroke-width": 2.5
+      });
+      var stopNum = svgEl("text", {
+        x: b.x, y: b.y + 3.5, "text-anchor": "middle",
+        "font-size": 9, "font-weight": "800", fill: "#ffffff"
+      });
+      stopNum.textContent = b.id;
+
+      var lblText = b.name;
+      var estWidth = Math.max(46, lblText.length * 5.2 + 12);
+      var lblBg = svgEl("rect", {
+        x: b.x - estWidth / 2, y: b.y + 16, width: estWidth, height: 15, rx: 4,
+        fill: "var(--map-label-bg)", stroke: "var(--border-subtle)", "stroke-width": 0.9
+      });
+      var lbl = svgEl("text", {
+        x: b.x, y: b.y + 26.5, "text-anchor": "middle",
+        "font-size": 8.5, fill: "var(--text-primary)", "font-weight": "700"
+      });
+      lbl.textContent = lblText;
+
+      g.appendChild(halo);
+      g.appendChild(ring);
+      g.appendChild(dot);
+      g.appendChild(stopNum);
+      g.appendChild(lblBg);
+      g.appendChild(lbl);
+
+      g.addEventListener("mouseenter", function () { setHighlight(b.id, true); });
+      g.addEventListener("mouseleave", function () { setHighlight(b.id, false); });
+
+      map.appendChild(g);
+      b.dotEl = dot;
+      b.ringEl = ring;
+      b.haloEl = halo;
+      b.stopNumEl = stopNum;
+    });
+
+    var truck = svgEl("g", { class: "map-truck" });
+    truck.appendChild(svgEl("rect", { x: -12, y: -7, width: 15, height: 14, rx: 2.5, fill: "var(--accent-primary)", stroke: "var(--bg-surface)", "stroke-width": 1.2 }));
+    truck.appendChild(svgEl("rect", { x: 2, y: -5.5, width: 9, height: 11, rx: 2, fill: "var(--accent-indigo)", stroke: "var(--bg-surface)", "stroke-width": 1.2 }));
+    truck.appendChild(svgEl("rect", { x: 5.5, y: -4, width: 3.5, height: 8, rx: 1, fill: "#ffffff", opacity: "0.75" }));
+    truck.appendChild(svgEl("circle", { cx: 11, cy: -3.5, r: 1.4, fill: "#38bdf8" }));
+    truck.appendChild(svgEl("circle", { cx: 11, cy: 3.5, r: 1.4, fill: "#38bdf8" }));
+    truck.setAttribute("transform", "translate(" + depot[0] + "," + depot[1] + ")");
+    map.appendChild(truck);
+    truckState.truckEl = truck;
+  }
+
+  function buildCards() {
+    binsGrid.innerHTML = "";
+    bins.forEach(function (b) {
+      var card = document.createElement("div");
+      card.className = "bin-card";
+
+      var badge = document.createElement("div");
+      badge.className = "alert-badge";
+      badge.setAttribute("aria-label", "Segregation alert");
+      badge.textContent = "!";
+      card.appendChild(badge);
+
+      var head = document.createElement("div");
+      head.className = "bin-head";
+
+      var name = document.createElement("div");
+      name.className = "bin-name";
+      name.textContent = b.name;
+      head.appendChild(name);
+
+      var status = document.createElement("div");
+      status.className = "bin-status";
+      head.appendChild(status);
+      card.appendChild(head);
+
+      var barsRow = document.createElement("div");
+      barsRow.className = "bin-bars";
+
+      var wetCol = document.createElement("div");
+      wetCol.className = "bin-col";
+      var wetWrap = document.createElement("div");
+      wetWrap.className = "bin-bar-wrap";
+      var wetBar = document.createElement("div");
+      wetBar.className = "bin-bar wet";
+      var wetPct = document.createElement("div");
+      wetPct.className = "bin-pct";
+      wetWrap.appendChild(wetBar);
+      wetWrap.appendChild(wetPct);
+      var wetSub = document.createElement("div");
+      wetSub.className = "bin-sublabel";
+      wetSub.textContent = "Wet";
+      wetCol.appendChild(wetWrap);
+      wetCol.appendChild(wetSub);
+
+      var dryCol = document.createElement("div");
+      dryCol.className = "bin-col";
+      var dryWrap = document.createElement("div");
+      dryWrap.className = "bin-bar-wrap";
+      var dryBar = document.createElement("div");
+      dryBar.className = "bin-bar dry";
+      var dryPct = document.createElement("div");
+      dryPct.className = "bin-pct";
+      dryWrap.appendChild(dryBar);
+      dryWrap.appendChild(dryPct);
+      var drySub = document.createElement("div");
+      drySub.className = "bin-sublabel";
+      drySub.textContent = "Dry";
+      dryCol.appendChild(dryWrap);
+      dryCol.appendChild(drySub);
+
+      barsRow.appendChild(wetCol);
+      barsRow.appendChild(dryCol);
+      card.appendChild(barsRow);
+
+      var contamWrap = document.createElement("div");
+      contamWrap.className = "contam-wrap";
+
+      var contamTrack = document.createElement("div");
+      contamTrack.className = "contam-track";
+      var thresholdTick = document.createElement("div");
+      thresholdTick.className = "contam-threshold";
+      var contamFill = document.createElement("div");
+      contamFill.className = "contam-fill";
+      contamTrack.appendChild(thresholdTick);
+      contamTrack.appendChild(contamFill);
+      contamWrap.appendChild(contamTrack);
+
+      var contamLbl = document.createElement("div");
+      contamLbl.className = "contam-lbl";
+      var contamText = document.createElement("span");
+      contamText.textContent = "Segregation risk";
+      var contamVal = document.createElement("span");
+      contamLbl.appendChild(contamText);
+      contamLbl.appendChild(contamVal);
+      contamWrap.appendChild(contamLbl);
+      card.appendChild(contamWrap);
+
+      card.addEventListener("mouseenter", function () { setHighlight(b.id, true); });
+      card.addEventListener("mouseleave", function () { setHighlight(b.id, false); });
+
+      binsGrid.appendChild(card);
+
+      b.cardEl = card;
+      b.badgeEl = badge;
+      b.wetBarEl = wetBar;
+      b.wetPctEl = wetPct;
+      b.dryBarEl = dryBar;
+      b.dryPctEl = dryPct;
+      b.statusEl = status;
+      b.contamFillEl = contamFill;
+      b.contamValEl = contamVal;
+    });
+    updateCards();
+  }
+
+  function updateCards() {
+    var fullCount = 0;
+    var total = 0;
+    bins.forEach(function (b) {
+      b.wetBarEl.style.height = b.wetFill + "%";
+      b.wetPctEl.textContent = Math.round(b.wetFill) + "%";
+      b.dryBarEl.style.height = b.dryFill + "%";
+      b.dryPctEl.textContent = Math.round(b.dryFill) + "%";
+
+      var ov = overallFill(b);
+      if (ov >= 80) {
+        b.statusEl.textContent = "Full";
+        b.statusEl.className = "bin-status full";
+      } else if (ov >= 50) {
+        b.statusEl.textContent = "Filling";
+        b.statusEl.className = "bin-status filling";
+      } else {
+        b.statusEl.textContent = "Low";
+        b.statusEl.className = "bin-status";
+      }
+
+      var riskPct = Math.round(Math.min(100, b.contamination));
+      b.contamFillEl.style.width = riskPct + "%";
+      b.contamValEl.textContent = b.alerted ? riskPct + "% ALERT" : riskPct + "%";
+
+      b.cardEl.classList.toggle("alert", b.alerted);
+
+      if (b.dotEl) b.dotEl.setAttribute("fill", colorForOverall(ov));
+      if (b.ringEl) b.ringEl.setAttribute("opacity", b.alerted ? "1" : "0");
+
+      if (ov >= 80) fullCount++;
+      total += ov;
+    });
+    statFull.textContent = fullCount;
+    statCollected.textContent = collectedCount;
+    statAvg.textContent = Math.round(total / bins.length) + "%";
+    statAlerts.textContent = alertCount;
+    if (statStations) statStations.textContent = bins.length;
+  }
+
+  function nearestRoute(fullBins) {
+    var route = [];
+    var cur = depot;
+    var remaining = fullBins.slice();
+    while (remaining.length) {
+      remaining.sort(function (a, b2) {
+        var da = Math.hypot(a.x - cur[0], a.y - cur[1]);
+        var db = Math.hypot(b2.x - cur[0], b2.y - cur[1]);
+        return da - db;
+      });
+      var next = remaining.shift();
+      route.push(next);
+      cur = [next.x, next.y];
+    }
+    return route;
+  }
+
+  function drawRouteLine() {
+    var pts = truckState.route.length
+      ? [depot].concat(truckState.route.map(function (b) { return [b.x, b.y]; }))
+      : [];
+    var str = pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+    var poly = document.getElementById("routeLine");
+    var glow = document.getElementById("routeGlow");
+    if (poly) poly.setAttribute("points", str);
+    if (glow) glow.setAttribute("points", str);
+  }
+
+  function triggerContaminationOnBin(b) {
+    var wrongType = Math.random() < 0.5 ? "dry waste found in the WET bin" : "wet waste found in the DRY bin";
+    var bump = 12 + Math.random() * 18;
+    b.contamination = Math.min(100, b.contamination + bump);
+
+    if (!b.alerted && b.contamination >= CONTAM_ALERT_THRESHOLD) {
+      b.alerted = true;
+      alertCount++;
+      log("\u26A0\uFE0F Segregation alert at " + b.name + " \u2014 " + wrongType + " (risk " + Math.round(b.contamination) + "%)", "alert");
+      navText.textContent = "\u26A0\uFE0F Segregation alert at " + b.name + " \u2014 flagged for manual check";
+      navWrap.classList.add("is-alert");
+    }
+  }
+
+  function maybeTriggerContamination(speed) {
+    if (Math.random() > CONTAM_EVENT_CHANCE * speed) return;
+    var candidates = bins.filter(function (b) { return overallFill(b) < 100; });
+    if (!candidates.length) return;
+    var b = candidates[Math.floor(Math.random() * candidates.length)];
+    triggerContaminationOnBin(b);
+  }
+
+  function stepSim() {
+    if (!running) return;
+    var speed = parseInt(speedInput.value, 10);
+
+    if (!truckState.busy) {
+      bins.forEach(function (b) {
+        if (b.wetFill < 100) b.wetFill = Math.min(100, b.wetFill + Math.random() * speed * 0.9);
+        if (b.dryFill < 100) b.dryFill = Math.min(100, b.dryFill + Math.random() * speed * 0.9);
+      });
+
+      maybeTriggerContamination(speed);
+      updateCards();
+
+      var full = bins.filter(function (b) { return overallFill(b) >= FILL_THRESHOLD && !b._queued; });
+      if (full.length) {
+        full.forEach(function (b) { b._queued = true; });
+        truckState.route = nearestRoute(full);
+        drawRouteLine();
+        log(full.length + " bin(s) crossed " + FILL_THRESHOLD + "% \u2014 route generated (" +
+          truckState.route.map(function (b) { return b.name; }).join(" \u2192 ") + ")", "route");
+        navWrap.classList.remove("is-alert");
+        navWrap.classList.add("is-active");
+        navText.textContent = "Truck departing depot \u2192 next stop: " + truckState.route[0].name;
+        routeProgressPill.textContent = "Stop 1 of " + truckState.route.length;
+        truckState.busy = true;
+        truckState.stepIndex = 0;
+        truckState.progress = 0;
+      }
+    } else {
+      var target = truckState.route[truckState.stepIndex];
+      truckState.progress += 0.02 * speed;
+      var from = truckState.stepIndex === 0 ? depot : [truckState.route[truckState.stepIndex - 1].x, truckState.route[truckState.stepIndex - 1].y];
+      var p = Math.min(1, truckState.progress);
+      var x = from[0] + (target.x - from[0]) * p;
+      var y = from[1] + (target.y - from[1]) * p;
+      var angle = Math.atan2(target.y - from[1], target.x - from[0]) * 180 / Math.PI;
+      truckState.truckEl.setAttribute("transform", "translate(" + x + "," + y + ") rotate(" + angle + ")");
+
+      if (p >= 1) {
+        var wasAlerted = target.alerted;
+        target.wetFill = 0;
+        target.dryFill = 0;
+        target.contamination = 0;
+        target.alerted = false;
+        target._queued = false;
+        collectedCount++;
+        updateCards();
+        log(target.name + " collected \u2014 bins reset" + (wasAlerted ? " (segregation flag cleared after manual sort-check)" : ""));
+        truckState.stepIndex++;
+        truckState.progress = 0;
+
+        if (truckState.stepIndex >= truckState.route.length) {
+          truckState.busy = false;
+          truckState.route = [];
+          drawRouteLine();
+          navWrap.classList.remove("is-active", "is-alert");
+          navText.textContent = "Route complete. Truck returned to depot.";
+          routeProgressPill.textContent = "Idle at Depot";
+          truckState.truckEl.setAttribute("transform", "translate(" + depot[0] + "," + depot[1] + ")");
+        } else {
+          navText.textContent = "Next stop: " + truckState.route[truckState.stepIndex].name;
+          routeProgressPill.textContent = "Stop " + (truckState.stepIndex + 1) + " of " + truckState.route.length;
+        }
+      }
+    }
+  }
+
+  function updateSpeedUI() {
+    var labels = { "1": "1\u00D7 Slow", "2": "2\u00D7 Normal", "3": "3\u00D7 Fast", "4": "4\u00D7 Turbo" };
+    speedReadout.textContent = labels[speedInput.value] || (speedInput.value + "\u00D7");
+    var pct = ((speedInput.value - speedInput.min) / (speedInput.max - speedInput.min)) * 100;
+    speedInput.style.setProperty("--progress", pct + "%");
+  }
+
+  function setRunningState(isRunning) {
+    running = isRunning;
+    toggleBtn.innerHTML = running ? "&#10073;&#10073; Pause simulation" : "&#9654; Start simulation";
+    toggleBtn.classList.toggle("is-running", running);
+    simStatePill.classList.toggle("running", running);
+    simStateText.textContent = running ? "Live" : "Paused";
+  }
+
+  function resetSimulation() {
+    if (timer) clearInterval(timer);
+    setRunningState(false);
+    simStateText.textContent = "Standby";
+    collectedCount = 0;
+    alertCount = 0;
+    logCountVal = 0;
+    logEl.innerHTML = "";
+    truckState = { busy: false, route: [], stepIndex: 0, progress: 0, truckEl: null };
+    initBinsData();
+    buildMap();
+    buildCards();
+    drawRouteLine();
+    navWrap.classList.remove("is-active", "is-alert");
+    navText.textContent = "Truck idle at depot. Waiting for bins to fill.";
+    routeProgressPill.textContent = "Idle at Depot";
+    log("Simulation reset and ready.");
+  }
+
+  initBinsData();
+  buildMap();
+  buildCards();
+  updateSpeedUI();
+  log("Simulation ready. Press start.");
+
+  speedInput.addEventListener("input", updateSpeedUI);
+
+  toggleBtn.addEventListener("click", function () {
+    setRunningState(!running);
+    if (running) {
+      log("Simulation started.");
+      timer = setInterval(stepSim, TICK_MS);
+    } else {
+      log("Simulation paused.");
+      clearInterval(timer);
+    }
+  });
+
+  resetBtn.addEventListener("click", resetSimulation);
+
+  testAlertBtn.addEventListener("click", function () {
+    var candidates = bins.filter(function (b) { return !b.alerted; });
+    var target = candidates.length
+      ? candidates[Math.floor(Math.random() * candidates.length)]
+      : bins[Math.floor(Math.random() * bins.length)];
+    target.contamination = Math.max(target.contamination, CONTAM_ALERT_THRESHOLD + 5);
+    if (!target.alerted) {
+      target.alerted = true;
+      alertCount++;
+      var wrongType = Math.random() < 0.5 ? "dry waste found in the WET bin" : "wet waste found in the DRY bin";
+      log("\u26A0\uFE0F Segregation alert at " + target.name + " \u2014 " + wrongType + " (risk " + Math.round(target.contamination) + "%)", "alert");
+      navText.textContent = "\u26A0\uFE0F Segregation alert at " + target.name + " \u2014 flagged for manual check";
+      navWrap.classList.add("is-alert");
+    } else {
+      log("Checked " + target.name + " \u2014 segregation alert already active (" + Math.round(target.contamination) + "% risk).", "alert");
+    }
+    updateCards();
+  });
+})();
+</script>
+
+</body>
+</html>
